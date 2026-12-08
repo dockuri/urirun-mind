@@ -2,11 +2,29 @@
 """urirun-mind CLI: assess / reflect / skills / gaps over the cognitive memory."""
 from __future__ import annotations
 import argparse, json
+from importlib import metadata
+from pathlib import Path
 from . import episode_store, skill_cards, strategy_selector, reflection
+
+
+def _package_version() -> str:
+    try:
+        return metadata.version("urirun-mind")
+    except metadata.PackageNotFoundError:
+        version_file = Path(__file__).resolve().parents[1] / "VERSION"
+        if version_file.is_file():
+            return version_file.read_text(encoding="utf-8").strip()
+        return "0.0.0+local"
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="urirun-mind")
+    ap.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"%(prog)s {_package_version()}",
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("assess"); a.add_argument("prompt"); a.add_argument("--intent", default="")
     a.add_argument("--node", default="host"); a.add_argument("--node-status", default="")
